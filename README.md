@@ -1,21 +1,37 @@
-# Startup Exchange MVP
+# Startup Exchange
 
-## Run locally
+Startup Exchange is a marketplace prototype for buying and selling small online businesses.
+
+## Local preview
 
 1. Install Node.js 18 or newer.
-2. Copy `.env.example` to `.env` and fill the private values. Never commit `.env` or paste secret keys into chat.
-3. In Razorpay Dashboard, use Test Mode and copy the Key ID and Key Secret into `.env`.
-4. Run `node server.js` from this project folder.
-5. Open `http://localhost:3001`. Admin review: `/admin`.
+2. Copy `.env.example` to `.env` and add private values. Never commit `.env` or paste secret keys into chat.
+3. Run `node server.js` from this folder.
+4. Open `http://localhost:3001`. Admin review is at `/admin`.
 
-## Razorpay checkout
+The local server stores submissions and test orders in JSON files under `data/`. That storage is for local preview only.
 
-The Launch ($22), Growth ($179), and Scale ($499) tiers create server-side Razorpay Orders and open Razorpay Standard Checkout. The server verifies the returned payment signature and checks the payment is captured before recording it. USD checkout requires the Razorpay account to support USD/international payments; if the account rejects USD, do not silently convert prices. Confirm the supported-currency and account settings in Razorpay Dashboard.
+## Vercel deployment
 
-Configure a Razorpay webhook endpoint at `https://YOUR_DOMAIN/api/razorpay/webhook`, subscribe to `order.paid`, and enter the webhook secret as `RAZORPAY_WEBHOOK_SECRET`. The webhook verifies the raw request body signature before saving payment records. Set `APP_URL` to the deployed HTTPS origin before production.
+The Vercel API uses Supabase for durable listing, order, and payment records. Before deploying:
 
-## Still separate
+1. Create a Supabase project and run `supabase/schema.sql` once in its SQL Editor.
+2. In Vercel project settings, add these server-only environment variables for Production and Preview:
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY` (or the legacy `SUPABASE_SERVICE_ROLE_KEY`)
+   - `ADMIN_TOKEN` (a long random value)
+   - `RAZORPAY_KEY_ID`
+   - `RAZORPAY_KEY_SECRET`
+   - `RAZORPAY_WEBHOOK_SECRET` (needed for webhook updates)
+3. Use Razorpay Test Mode first. Set `APP_URL` to the deployed HTTPS URL if using a local `.env` or the local server.
+4. Deploy from the repository root. The home page is `index.html`; `/admin` opens the listing review page.
+5. Configure a Razorpay webhook at `https://YOUR_DOMAIN/api/razorpay/webhook` for `order.paid`.
 
-The 3% completed-sale fee and third-party escrow are pricing terms only. They are not automatically charged by this listing-tier checkout. A verified paid tier is attached to its submitted listing and remains pending admin review. Listing submissions are still held for admin review; this app has no seller accounts or verified revenue provider integration.
+The Launch ($22), Growth ($179), and Scale ($499) tiers create server-side Razorpay Orders. Checkout verifies Razorpay's signature and confirms the payment is captured before saving it. USD checkout depends on the Razorpay account's currency and international payment settings; confirm USD support in the Razorpay Dashboard before using these prices.
 
-Listings, orders, and payment records currently use local JSON files. Use a persistent database, HTTPS hosting, backups, rate limiting, seller verification, and refund/fulfillment workflows before public production launch. Test with Razorpay Test Mode before switching to live credentials.
+## Product scope
+
+- Listing fees are one-time paid tiers. The 3% completed-sale fee and third-party escrow are displayed pricing terms only; neither is charged or settled by this MVP.
+- Listing revenue is self-reported. The app does not verify revenue with a provider.
+- Seller accounts, identity checks, rate limiting, automated fraud review, refunds, and escrow workflows are not implemented.
+- New listings start in `pending_review` and require admin approval before appearing publicly.
