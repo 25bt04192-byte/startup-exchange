@@ -1,13 +1,5 @@
 {
   "rewrites": [
-    { "source": "/api/health", "destination": "/api/router?route=health" },
-    { "source": "/api/listings", "destination": "/api/router?route=listings" },
-    { "source": "/api/checkout", "destination": "/api/router?route=checkout" },
-    { "source": "/api/checkout/verify", "destination": "/api/router?route=checkout-verify" },
-    { "source": "/api/razorpay/webhook", "destination": "/api/router?route=razorpay-webhook" },
-    { "source": "/api/admin/listings", "destination": "/api/router?route=admin-listings" },
-    { "source": "/api/admin/payments", "destination": "/api/router?route=admin-payments" },
-    { "source": "/api/admin/listings/:id", "destination": "/api/router?route=admin-listing&id=:id" },
     { "source": "/admin", "destination": "/admin.html" }
   ]
 }
