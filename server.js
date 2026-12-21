@@ -38,6 +38,31 @@ function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
   res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
 }
+function handleHostedApi(req, res, url) {
+  if (!process.env.VERCEL || !url.pathname.startsWith('/api/')) return false;
+  const routes = new Map([
+    ['/api/health', 'health'],
+    ['/api/listings', 'listings'],
+    ['/api/checkout', 'checkout'],
+    ['/api/checkout/verify', 'checkout-verify'],
+    ['/api/razorpay/webhook', 'razorpay-webhook'],
+    ['/api/admin/listings', 'admin-listings'],
+    ['/api/admin/payments', 'admin-payments'],
+  ]);
+  let route = routes.get(url.pathname) || '';
+  let id = '';
+  if (!route) {
+    const match = url.pathname.match(/^\/api\/admin\/listings\/([a-f0-9-]{36})$/i);
+    if (match) { route = 'admin-listing'; id = match[1]; }
+  }
+  if (!route) return false;
+  const target = new URL('http://localhost/api/router');
+  target.searchParams.set('route', route);
+  if (id) target.searchParams.set('id', id);
+  req.url = `${target.pathname}${target.search}`;
+  require('./api/router')(req, res);
+  return true;
+}
 function collect(req) {
   return new Promise((resolve, reject) => {
     let raw = ''; req.on('data', chunk => { raw += chunk; if (raw.length > 20000) { reject(new Error('Request too large')); req.destroy(); } });
@@ -47,6 +72,7 @@ function collect(req) {
 }
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (handleHostedApi(req, res, url)) return;
   if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
   if (req.method === 'GET' && url.pathname === '/api/listings') {
     try { return send(res, 200, readListings().filter(x => x.status === 'approved')); }
