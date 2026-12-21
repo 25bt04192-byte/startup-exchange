@@ -11,19 +11,20 @@
 <style>
 /* Layout idea: exchange floor. Ticker tape on top, dense ranked table, calm paper background, deep green signal color. */
 :root{
-  --bg:#f3f5f1; --surface:#ffffff; --ink:#13201a; --muted:#5b6a61; --line:#dde3dc;
-  --accent:#0a7a4a; --accent-ink:#ffffff; --up:#0a7a4a; --down:#b3361f; --warn:#b7791f; --chip:#e8eee7;
+  --bg:#0b0e12; --surface:#121821; --ink:#f3f6f8; --muted:#9ba8b6; --line:#293442;
+  --accent:#67e6a5; --accent-ink:#08140e; --up:#67e6a5; --down:#ff8278; --warn:#edc26a; --chip:#1b2530;
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  color-scheme:light;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1713; --surface:#16201b; --ink:#e9f0ea; --muted:#92a398; --line:#26342c;
-  --accent:#3ddc97; --accent-ink:#06150e; --up:#3ddc97; --down:#ff7b63; --warn:#f0b955; --chip:#1e2b24; color-scheme:dark;}}
+:root[data-theme="light"]{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#111820; --muted:#65717d; --line:#dce2e8;
+  --accent:#087f58; --accent-ink:#ffffff; --up:#087f58; --down:#b33635; --warn:#9b6c14; --chip:#e9eef2; color-scheme:light;
+}
 :root[data-theme="dark"]{
-  --bg:#0f1713; --surface:#16201b; --ink:#e9f0ea; --muted:#92a398; --line:#26342c;
-  --accent:#3ddc97; --accent-ink:#06150e; --up:#3ddc97; --down:#ff7b63; --warn:#f0b955; --chip:#1e2b24; color-scheme:dark;}
+  --bg:#0b0e12; --surface:#121821; --ink:#f3f6f8; --muted:#9ba8b6; --line:#293442;
+  --accent:#67e6a5; --accent-ink:#08140e; --up:#67e6a5; --down:#ff8278; --warn:#edc26a; --chip:#1b2530; color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -32,7 +33,7 @@ a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -85,18 +86,126 @@ button,input,select,textarea{font:inherit;color:inherit}
 .kv b{font:600 15px var(--f-mono)}
 .price{font:700 22px var(--f-mono);letter-spacing:-.02em}
 </style>
+<style>
+body{background:var(--bg);color:var(--ink)}
+.tape{background:#07090c;color:#b7c2cd}
+.nav{background:rgba(11,14,18,.9);border-color:var(--line)}
+.nav .wrap{height:68px;gap:18px}
+.logo{font-size:20px}
+.logo i{box-shadow:0 0 24px color-mix(in srgb,var(--accent) 22%,transparent)}
+.links{gap:2px}
+.links a{padding:9px 13px;border-radius:9px}
+.links a[aria-current="page"]{background:#1a232d;color:var(--ink)}
+.btn{border-radius:10px}
+.btn.pri{box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 15%,transparent)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.72fr);gap:42px;align-items:center;padding:clamp(36px,6vw,76px) 0 30px}
+.hero-main{min-width:0}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--muted);font:600 11px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 15px var(--accent)}
+.hero h1{max-width:13ch;font-size:clamp(40px,6.5vw,72px);line-height:.98;letter-spacing:-.055em;margin-top:17px}
+.hero p{max-width:58ch;color:var(--muted);font-size:17px;line-height:1.65;margin:18px 0 0}
+.hero-search{display:flex;align-items:center;gap:11px;max-width:680px;margin-top:25px;padding:7px 8px 7px 14px;background:#121922;border:1px solid #303b48;border-radius:13px;box-shadow:0 16px 44px rgba(0,0,0,.2)}
+.hero-search svg{flex:none;color:var(--muted)}
+.hero-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;padding:8px 2px;color:var(--ink)}
+.hero-search input::placeholder{color:#7f8b99}
+.hero-search .btn{white-space:nowrap}
+.hero-actions{display:flex;align-items:center;gap:11px;margin-top:17px;color:var(--muted);font-size:13px}
+.text-link{color:var(--ink);font-weight:600;text-decoration:none}
+.text-link:hover,.hero-panel-link:hover{color:var(--accent)}
+.hero-panel{padding:22px;background:linear-gradient(145deg,#17232d,#111820 68%);border:1px solid #2b3946;border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.23)}
+.hero-panel-top{display:flex;justify-content:space-between;align-items:center}
+.hero-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:#20362d;color:var(--accent);font-size:20px}
+.hero-panel-title{font:600 18px/1.4 var(--f-display)!important;color:var(--ink)!important;margin:20px 0 8px!important}
+.hero-panel-price{font:700 36px/1 var(--f-display);letter-spacing:-.04em}
+.hero-panel-price small{font:500 13px var(--f-body);color:var(--muted);letter-spacing:0}
+.hero-panel-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:22px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.hero-panel-line b{color:var(--ink);font:600 13px var(--f-mono)}
+.hero-panel-foot{font-size:13px;color:var(--muted);margin-top:15px}
+.hero-panel-foot b{color:var(--accent);font:700 17px var(--f-mono)}
+.hero-panel-link{display:flex;justify-content:space-between;align-items:center;margin-top:19px;color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+.demo{border:1px solid #51452b;border-style:solid;background:#211d15;color:#d2b777;border-radius:7px}
+.stats{background:var(--surface);border-color:var(--line);border-radius:14px;margin:12px 0 50px}
+.stat{background:var(--surface);padding:17px 20px}
+.stat small{font:500 10px var(--f-mono);letter-spacing:.1em}
+.stat b{font-size:22px}
+.section-head,.market-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 16px}
+.section-head .h2,.market-head .h2{margin:5px 0 0;font-size:clamp(22px,3vw,28px)}
+.section-head>.text-link{padding-bottom:6px;font-size:13px}
+.deals{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 58px}
+.deal{padding:17px;background:linear-gradient(145deg,#15212a,var(--surface) 68%);border-color:#2b3946;border-radius:15px;gap:15px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.deal:nth-child(3n+2){background:linear-gradient(145deg,#211d2d,var(--surface) 68%)}
+.deal:nth-child(3n){background:linear-gradient(145deg,#17291f,var(--surface) 68%)}
+.deal:hover,.card:hover{transform:translateY(-2px);border-color:#526171;box-shadow:0 14px 30px rgba(0,0,0,.2)}
+.deal .co{align-items:flex-start}
+.deal .co small{font-size:11px}
+.deal .row{align-items:center}
+.deal .row b{font-size:20px}
+.deal .row small{font:500 10px var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.market-head{margin:0 0 17px}
+.market-head p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.market-head select,.frow select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+.pills{gap:7px;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 9px;scrollbar-width:thin}
+.pill{flex:none;border-color:var(--line);background:#141b23;color:var(--muted);padding:8px 13px}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tbl{background:transparent;border:0;border-radius:0;overflow:visible}
+.tbl table{display:block;min-width:0}
+.tbl thead{display:none}
+#rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#rows tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"startup startup rank" "founder founder status" "mrr growth annual" "trend trend trend";gap:12px 15px;align-content:start;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:15px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#rows tr:hover{background:#161f28;border-color:#526171;box-shadow:0 14px 30px rgba(0,0,0,.18);transform:translateY(-2px)}
+#rows td{display:block;min-width:0;padding:0;border:0;text-align:left;white-space:normal;color:var(--ink)}
+#rows td:first-child{grid-area:rank;text-align:right;color:var(--muted);font:500 11px var(--f-mono)}
+#rows td:nth-child(2){grid-area:startup}
+#rows td:nth-child(2) .co{align-items:flex-start}
+#rows td:nth-child(2) .co b{font-size:16px}
+#rows td:nth-child(2) .co small{font-size:11px}
+#rows td:nth-child(3){grid-area:founder;padding-left:45px;color:var(--muted);font-size:12px}
+#rows td:nth-child(3)::before{content:"Founder · ";color:var(--muted)}
+#rows td:nth-child(4){grid-area:mrr}
+#rows td:nth-child(5){grid-area:growth}
+#rows td:nth-child(6){grid-area:trend;border-top:1px solid var(--line);padding-top:10px}
+#rows td:nth-child(6) svg{display:block;width:100%;height:26px}
+#rows td:nth-child(7){grid-area:annual}
+#rows td:nth-child(8){grid-area:status;justify-self:end;align-self:center}
+#rows td:nth-child(4)::before,#rows td:nth-child(5)::before,#rows td:nth-child(7)::before{display:block;color:var(--muted);font:500 10px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+#rows td:nth-child(4)::before{content:"MRR"}
+#rows td:nth-child(5)::before{content:"30D GROWTH"}
+#rows td:nth-child(7)::before{content:"ASKING PRICE / MULTIPLE"}
+#rows td:nth-child(4) b,#rows td:nth-child(7){font:600 15px var(--f-mono)}
+#rows td:nth-child(8) .tag{font:500 10px var(--f-mono);text-transform:uppercase}
+#rows .empty{grid-column:1/-1;padding:36px;border:1px solid var(--line);border-radius:14px}
+.fgroup{margin:0 0 20px}
+.fgroup .lab{font:500 10px var(--f-mono);letter-spacing:.1em}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:18px;background:linear-gradient(145deg,#15212a,var(--surface) 68%);border-color:var(--line);border-radius:15px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:nth-child(3n+2){background:linear-gradient(145deg,#211d2d,var(--surface) 68%)}
+.card:nth-child(3n){background:linear-gradient(145deg,#17291f,var(--surface) 68%)}
+.card .price{font-size:22px}
+.kv{gap:8px}
+.kv b{font-size:14px}
+.pagehead{padding:42px 0 24px}
+.plans{grid-template-columns:repeat(4,minmax(0,1fr))}
+.plan{background:var(--surface);border-radius:14px;padding:19px}
+.plan.hl{background:linear-gradient(145deg,#172c22,var(--surface) 72%)}
+.plan .amt{font-size:30px}
+.form,.box,.calc{background:var(--surface);border-color:var(--line);border-radius:15px}
+footer{border-color:var(--line)}
+@media (max-width:960px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:24px}.deals,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.wrap{padding:0 15px}.nav .wrap{height:60px;gap:8px}.logo{font-size:17px}.links{gap:0}.links a{padding:7px 8px;font-size:12px}.nav .btn.pri{display:inline-flex;padding:7px 10px;font-size:12px}.hero{grid-template-columns:1fr;padding:39px 0 22px}.hero h1{font-size:clamp(40px,11vw,58px)}.hero-panel{max-width:none}.stats{margin:10px 0 40px}.stat{padding:13px}.stat b{font-size:18px}.section-head,.market-head{align-items:flex-start;flex-direction:column}.market-head select{width:100%}.deals,.grid{grid-template-columns:1fr}#rows{grid-template-columns:1fr}.hero-search{gap:7px}.hero-search .btn{padding:8px 10px;font-size:12px}.hero-search svg{display:none}.hero-actions{font-size:12px}}
+@media (max-width:420px){.links a{padding:6px;font-size:11px}.nav .btn.pri{padding:6px 8px}.hero-search{flex-wrap:wrap}.hero-search input{flex:1 1 calc(100% - 20px)}.hero-search .btn{width:100%;justify-content:center}}
+</style>
 <div class="tape" aria-hidden="true"><div class="tape-in" id="tape"></div></div>
 <header class="nav"><div class="wrap">
   <a class="logo" href="#leaderboard" aria-label="Startup Exchange home"><i><svg viewBox="0 0 14 14" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 10.5 5 6.5l2.5 2.5 5-6"/></svg></i>Startup Exchange</a>
   <nav class="links" aria-label="Main">
-    <a href="#leaderboard" data-nav="leaderboard">Leaderboard</a>
+    <a href="#leaderboard" data-nav="leaderboard">Marketplace</a>
     <a href="#for-sale" data-nav="for-sale">For sale</a>
     <a href="#pricing" data-nav="pricing">Pricing</a>
-    <a href="#submit" data-nav="submit">Submit</a>
+    <a href="#submit" data-nav="submit">Sell</a>
   </nav>
   <span class="sp"></span>
   <button class="btn ico" id="theme" aria-label="Switch light or dark theme" title="Theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button>
-  <a class="btn pri" href="#submit">List free</a>
+  <a class="btn pri" href="#submit">List startup</a>
 </div></header>
 
 <main id="main">
@@ -138,19 +247,37 @@ td a{text-decoration:none}
 </style>
 <div class="wrap">
   <div class="hero">
-    <h1>See which startups are really making money.</h1>
-    <p>A public leaderboard of startup revenue. Compare monthly recurring revenue, growth and age, open any startup's profile, then find companies you can buy.</p>
-    <div class="cta"><a class="btn pri" href="#for-sale">Browse startups for sale</a><a class="btn" href="#submit">List your startup free</a></div>
-    <span class="demo">Sample data. All companies shown are fictional.</span>
+    <div class="hero-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> Marketplace for online businesses</div>
+      <h1>Buy and sell startups with revenue in view.</h1>
+      <p>Explore SaaS, AI and mobile businesses. Compare MRR, growth and asking price before you contact a founder.</p>
+      <div class="hero-search">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Search startups, categories or founders" aria-label="Search startups">
+        <a class="btn pri" href="#for-sale">Explore listings <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-actions"><a class="text-link" href="#leaderboard">Explore the marketplace</a><span aria-hidden="true">·</span><a class="text-link" href="#pricing">See seller pricing</a></div>
+      <span class="demo">Sample figures are fictional. Seller-submitted revenue is not independently verified.</span>
+    </div>
+    <aside class="hero-panel">
+      <div class="hero-panel-top"><span class="tag sale">Seller pricing</span><span class="hero-mark" aria-hidden="true">↗</span></div>
+      <p class="hero-panel-title">Start with a free listing.</p>
+      <div class="hero-panel-price">Free <small>to get listed</small></div>
+      <div class="hero-panel-line"><span>Paid sale tiers</span><b>$22 · $179 · $499</b></div>
+      <div class="hero-panel-foot"><b>3%</b> on a completed sale <span>· escrow fees separate</span></div>
+      <a class="hero-panel-link" href="#pricing">View pricing details <span aria-hidden="true">→</span></a>
+    </aside>
   </div>
   <div class="stats" id="stats"></div>
 
-  <h2 class="h2">Lowest revenue multiples <span class="tag">Sample listings</span></h2>
+  <div class="section-head">
+    <div><div class="eyebrow">FEATURED OPPORTUNITIES</div><h2 class="h2">Best deals this week</h2></div>
+    <a class="text-link" href="#for-sale">View all startups for sale <span aria-hidden="true">→</span></a>
+  </div>
   <div class="deals" id="deals"></div>
 
-  <h2 class="h2">Browse startups</h2>
-  <div class="bar">
-    <input id="q" type="search" placeholder="Search startups" aria-label="Search startups">
+  <div class="market-head">
+    <div><div class="eyebrow">THE MARKETPLACE</div><h2 class="h2">Browse startups</h2><p>Compare seller-reported numbers, categories and sale status.</p></div>
     <select id="sort" aria-label="Sort by">
       <option value="mrr">Sort: MRR</option>
       <option value="growth">Sort: 30 day growth</option>
@@ -159,7 +286,7 @@ td a{text-decoration:none}
   </div>
   <div class="pills" id="cats" role="group" aria-label="Category"></div>
   <div class="tbl"><table>
-    <thead><tr><th>#</th><th>Startup</th><th>Founder</th><th>MRR</th><th>30d</th><th>12 months</th><th>12 mo revenue</th><th>Status</th></tr></thead>
+    <thead><tr><th>#</th><th>Startup</th><th>Founder</th><th>MRR</th><th>30d</th><th>12 month trend</th><th>Asking price</th><th>Status</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <p class="muted" style="font-size:13px;margin:12px 0 60px">Click a row to open the startup's profile. Revenue for 12 months is the sum of the monthly figures shown on the profile.</p>
@@ -181,7 +308,7 @@ td a{text-decoration:none}
 <div class="wrap">
   <div class="pagehead">
     <h1>Startups for sale</h1>
-    <p>Founders list profitable products with the asking price next to the revenue. The multiple is the asking price divided by yearly revenue (MRR times 12).</p>
+    <p>Browse SaaS, AI and mobile businesses with an asking price beside their revenue. Check the seller’s details and discuss the terms directly.</p>
     <span class="demo" style="margin-top:14px">Sample listings. Not real offers.</span>
   </div>
   <div class="fgroup"><span class="lab">Type</span><div class="pills" id="f-type" role="group" aria-label="Type"></div></div>
@@ -306,7 +433,7 @@ dl.facts dd{margin:0}
 <div class="wrap">
   <div class="pagehead">
     <h1>List your startup</h1>
-    <p>Tell us about your product. Listings appear on the leaderboard once your revenue is checked.</p>
+    <p>Tell us about your business. New listings are reviewed before publication; revenue remains labeled as seller-submitted until verification is connected.</p>
   </div>
   <form class="form" id="form" novalidate>
     <div class="two">
@@ -448,12 +575,12 @@ let cat="All",stype="All",sprice=0;
 function renderTape(){const items=S.filter(s=>!s.pending).map(s=>`<span>${esc(s.name.toUpperCase())}<b>${kfmt(s.mrr)}</b><b class="${s.g>=0?"u":"d"}">${s.g>=0?"▲":"▼"} ${Math.abs(s.g).toFixed(1)}%</b></span>`).join("");
   $("tape").innerHTML=items+items;}
 function renderStats(){const tot=S.reduce((a,s)=>a+s.mrr,0);const sale=S.filter(s=>s.ask).length;const avg=S.reduce((a,s)=>a+s.g,0)/S.length;
-  $("stats").innerHTML=[["Combined MRR",usd(tot)],["Startups listed",S.length],["For sale",sale],["Average 30d growth",(avg>=0?"+":"")+avg.toFixed(1)+"%"]]
+  $("stats").innerHTML=[["Sample MRR",usd(tot)],["Sample startups",S.length],["For sale",sale],["Avg. 30D growth",(avg>=0?"+":"")+avg.toFixed(1)+"%"]]
    .map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");}
 
 // leaderboard
 function renderDeals(){
-  const list=S.filter(s=>s.ask&&!s.pending).sort((a,b)=>mult(a)-mult(b)).slice(0,6);
+  const list=S.filter(s=>s.ask&&!s.pending).sort((a,b)=>mult(a)-mult(b)).slice(0,4);
   $("deals").innerHTML=list.map(s=>`<a class="deal" href="${href(s)}"><div class="co">${avatar(s)}<div><b>${esc(s.name)}</b><small>${esc(s.type)} · ${esc(s.cat)}</small></div></div>
     <div class="row"><b>${usd(s.ask)}</b><small>${mult(s).toFixed(1)}x yearly revenue</small></div>
     <div class="row"><small>MRR ${usd(s.mrr)}</small>${pct(s.g)}</div></a>`).join("");}
@@ -471,7 +598,7 @@ function renderRows(){
     <td>${esc(s.founder||"")}</td>
     <td class="num"><b>${usd(s.mrr)}</b></td><td>${pct(s.g)}</td>
     <td>${spark(s.h,96,28,s.g>=0?"var(--up)":"var(--down)")}</td>
-    <td class="num">${usd(s.total)}</td>
+    <td class="num">${s.ask?usd(s.ask)+" · "+mult(s).toFixed(1)+"x":"Not for sale"}</td>
     <td>${s.pending?'<span class="tag">Pending review</span>':s.ask?'<span class="tag sale">For sale</span>':'<span class="tag">Operating</span>'}</td></tr>`).join(""):`<tr><td colspan="8" class="empty">No startups match your search.</td></tr>`;}
 
 // for sale
@@ -594,7 +721,7 @@ $("f-price").addEventListener("click",e=>{const b=e.target.closest(".pill");if(!
 $("q").addEventListener("input",renderRows);$("sort").addEventListener("change",renderRows);$("s-sort").addEventListener("change",renderSale);
 $("rows").addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("tr[data-slug]");if(r)location.hash="startup-"+r.dataset.slug;});
 $("theme").addEventListener("click",()=>{const r=document.documentElement;
-  const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  const dark=r.dataset.theme?r.dataset.theme==="dark":true;
   r.dataset.theme=dark?"light":"dark";});
 
 // router
