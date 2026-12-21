@@ -75,7 +75,7 @@ const server = http.createServer(async (req, res) => {
   if (handleHostedApi(req, res, url)) return;
   if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
   if (req.method === 'GET' && url.pathname === '/api/listings') {
-    try { return send(res, 200, readListings().filter(x => x.status === 'approved')); }
+    try { return send(res, 200, readListings().filter(x => x.status === 'approved' && (!Number(x.ask) || x.paidTier))); }
     catch { return send(res, 500, { error: 'Could not read listings.' }); }
   }
   if (req.method === 'POST' && url.pathname === '/api/checkout') {
@@ -85,7 +85,7 @@ const server = http.createServer(async (req, res) => {
       if (!tier) return send(res, 400, { error: 'Choose a valid sale listing tier.' });
       const listingId = String(input.listingId || '');
       const listings = readListings(), listing = listings.find(item => item.id === listingId && item.status !== 'rejected');
-      if (!listing) return send(res, 400, { error: 'Submit your startup listing before purchasing a sale tier.' });
+      if (!listing || !Number(listing.ask) || !listing.contactPublic) return send(res, 400, { error: 'Submit a sale listing with a public buyer contact email before purchasing a sale tier.' });
       const receipt = `se_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       const response = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { Authorization: `Basic ${Buffer.from(`${razorpayKeyId}:${razorpayKeySecret}`).toString('base64')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: tier.amount, currency: 'USD', receipt, notes: { tier: input.tier, product: 'Startup Exchange sale listing' } }) });
       const order = await response.json();
@@ -149,12 +149,25 @@ const server = http.createServer(async (req, res) => {
       const name = String(input.name || '').trim();
       const desc = String(input.desc || '').trim();
       const mrr = Number(input.mrr || 0), ask = Number(input.ask || 0);
+      const website = String(input.website || '').trim();
+      let websiteUrl;
+      try { websiteUrl = new URL(website); } catch { return send(res, 400, { error: 'Enter a valid business website.' }); }
+      if (!['http:', 'https:'].includes(websiteUrl.protocol) || website.length > 2048) return send(res, 400, { error: 'Enter a valid business website.' });
+      const contactPublic = input.contactPublic === true;
+      const contactEmail = contactPublic ? String(input.contactEmail || '').trim().toLowerCase() : '';
+      if (contactPublic && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return send(res, 400, { error: 'Enter a valid public buyer contact email.' });
+      if (ask > 0 && !contactPublic) return send(res, 400, { error: 'Sale listings need a public buyer contact email.' });
+      const margin = Number(input.margin || 0);
+      if (!Number.isFinite(margin) || margin < 0 || margin > 100) return send(res, 400, { error: 'Profit margin must be between 0 and 100 percent.' });
+      const revenueHistory = Array.isArray(input.revenueHistory) ? input.revenueHistory.map(Number) : [];
+      if (revenueHistory.length && (revenueHistory.length !== 12 || revenueHistory.some(value => !Number.isFinite(value) || value < 0 || value > 1000000000))) return send(res, 400, { error: 'Revenue history must contain 12 non-negative monthly values.' });
+      const list = value => Array.isArray(value) ? value.map(item => String(item).trim()).filter(Boolean).slice(0, 12) : [];
       if (name.length < 2 || name.length > 80) return send(res, 400, { error: 'Startup name must be 2–80 characters.' });
       if (desc.length > 1200) return send(res, 400, { error: 'Description is too long.' });
       if (!Number.isFinite(mrr) || mrr < 0 || mrr > 1000000000 || !Number.isFinite(ask) || ask < 0 || ask > 1000000000) return send(res, 400, { error: 'Revenue and asking price must be valid non-negative amounts.' });
       fs.mkdirSync(dataDir, { recursive: true });
       const listings = readListings();
-      const listing = { id: require('node:crypto').randomUUID(), name, category: String(input.cat || 'Other').slice(0, 60), type: String(input.type || 'SaaS').slice(0, 40), mrr, ask, year: Math.min(2100, Math.max(1990, Number(input.year) || new Date().getFullYear())), description: desc, founder: String(input.founder || 'Not provided').slice(0, 100), status: 'pending_review', createdAt: new Date().toISOString() };
+      const listing = { id: require('node:crypto').randomUUID(), name, category: String(input.cat || 'Other').slice(0, 60), type: String(input.type || 'SaaS').slice(0, 40), website: websiteUrl.toString(), contactPublic, contactEmail, mrr, ask, growth: null, margin, city: String(input.city || '').trim().slice(0, 100) || 'Not provided', year: Math.min(2100, Math.max(1990, Number(input.year) || new Date().getFullYear())), description: desc, founder: String(input.founder || 'Not provided').slice(0, 100), audience: ['B2B', 'B2C', 'Both'].includes(input.audience) ? input.audience : 'Not provided', team: Math.max(0, Math.min(500, Number(input.team) || 0)), channels: list(input.channels), stack: list(input.stack), revenueHistory, status: 'pending_review', createdAt: new Date().toISOString() };
       listings.push(listing); fs.writeFileSync(listingsPath, JSON.stringify(listings, null, 2));
       return send(res, 201, { id: listing.id, status: listing.status });
     } catch (err) { return send(res, err.message === 'Invalid JSON' ? 400 : 500, { error: err.message || 'Submission failed.' }); }

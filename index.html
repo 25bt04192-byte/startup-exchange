@@ -25,6 +25,10 @@
 :root[data-theme="dark"]{
   --bg:#0b0e12; --surface:#121821; --ink:#f3f6f8; --muted:#9ba8b6; --line:#293442;
   --accent:#67e6a5; --accent-ink:#08140e; --up:#67e6a5; --down:#ff8278; --warn:#edc26a; --chip:#1b2530; color-scheme:dark;}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]):not([data-theme="light"]){
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#111820; --muted:#65717d; --line:#dce2e8;
+  --accent:#087f58; --accent-ink:#ffffff; --up:#087f58; --down:#b33635; --warn:#9b6c14; --chip:#e9eef2; color-scheme:light;
+}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -89,7 +93,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 body{background:var(--bg);color:var(--ink)}
 .tape{background:#07090c;color:#b7c2cd}
-.nav{background:rgba(11,14,18,.9);border-color:var(--line)}
+.nav{background:color-mix(in srgb,var(--bg) 92%,transparent);border-color:var(--line)}
 .nav .wrap{height:68px;gap:18px}
 .logo{font-size:20px}
 .logo i{box-shadow:0 0 24px color-mix(in srgb,var(--accent) 22%,transparent)}
@@ -104,7 +108,7 @@ body{background:var(--bg);color:var(--ink)}
 .eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 15px var(--accent)}
 .hero h1{max-width:13ch;font-size:clamp(40px,6.5vw,72px);line-height:.98;letter-spacing:-.055em;margin-top:17px}
 .hero p{max-width:58ch;color:var(--muted);font-size:17px;line-height:1.65;margin:18px 0 0}
-.hero-search{display:flex;align-items:center;gap:11px;max-width:680px;margin-top:25px;padding:7px 8px 7px 14px;background:#121922;border:1px solid #303b48;border-radius:13px;box-shadow:0 16px 44px rgba(0,0,0,.2)}
+.hero-search{display:flex;align-items:center;gap:11px;max-width:680px;margin-top:25px;padding:7px 8px 7px 14px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 16px 44px rgba(0,0,0,.12)}
 .hero-search svg{flex:none;color:var(--muted)}
 .hero-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;padding:8px 2px;color:var(--ink)}
 .hero-search input::placeholder{color:#7f8b99}
@@ -112,9 +116,9 @@ body{background:var(--bg);color:var(--ink)}
 .hero-actions{display:flex;align-items:center;gap:11px;margin-top:17px;color:var(--muted);font-size:13px}
 .text-link{color:var(--ink);font-weight:600;text-decoration:none}
 .text-link:hover,.hero-panel-link:hover{color:var(--accent)}
-.hero-panel{padding:22px;background:linear-gradient(145deg,#17232d,#111820 68%);border:1px solid #2b3946;border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.23)}
+.hero-panel{padding:22px;background:linear-gradient(145deg,var(--surface),var(--bg) 68%);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.14)}
 .hero-panel-top{display:flex;justify-content:space-between;align-items:center}
-.hero-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:#20362d;color:var(--accent);font-size:20px}
+.hero-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:var(--chip);color:var(--accent);font-size:20px}
 .hero-panel-title{font:600 18px/1.4 var(--f-display)!important;color:var(--ink)!important;margin:20px 0 8px!important}
 .hero-panel-price{font:700 36px/1 var(--f-display);letter-spacing:-.04em}
 .hero-panel-price small{font:500 13px var(--f-body);color:var(--muted);letter-spacing:0}
@@ -200,13 +204,15 @@ footer{border-color:var(--line)}
   <nav class="links" aria-label="Main">
     <a href="#leaderboard" data-nav="leaderboard">Marketplace</a>
     <a href="#for-sale" data-nav="for-sale">For sale</a>
-    <a href="#pricing" data-nav="pricing">Pricing</a>
+    <a href="#pricing" data-nav="pricing">Advertise</a>
+    <a href="#saved" data-nav="saved">Saved <span id="saved-count">0</span></a>
     <a href="#submit" data-nav="submit">Sell</a>
   </nav>
   <span class="sp"></span>
   <button class="btn ico" id="theme" aria-label="Switch light or dark theme" title="Theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button>
   <a class="btn pri" href="#submit">List startup</a>
 </div></header>
+<p id="market-status" class="market-status wrap" role="status" hidden></p>
 
 <main id="main">
 
@@ -228,6 +234,13 @@ footer{border-color:var(--line)}
 .deal .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .deal .row b{font:600 17px var(--f-mono)}
 .deal .row small{color:var(--muted);font-size:12px}
+.deal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.save-btn{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--muted);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.save-btn:hover,.save-btn.is-saved{border-color:var(--accent);color:var(--accent)}
+.promoted{background:#253c31;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.empty-card{grid-column:1/-1;display:grid;justify-items:start;gap:9px;padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.empty-card b{font:700 19px var(--f-display);color:var(--ink)}
+.empty-card p{margin:0 0 5px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .bar input,.bar select{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:0}
 .bar input{flex:1 1 220px}
@@ -254,10 +267,10 @@ td a{text-decoration:none}
       <div class="hero-search">
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <input id="q" type="search" placeholder="Search startups, categories or founders" aria-label="Search startups">
-        <a class="btn pri" href="#for-sale">Explore listings <span aria-hidden="true">→</span></a>
+        <button class="btn pri" id="search-go" type="button">Explore listings <span aria-hidden="true">→</span></button>
       </div>
       <div class="hero-actions"><a class="text-link" href="#leaderboard">Explore the marketplace</a><span aria-hidden="true">·</span><a class="text-link" href="#pricing">See seller pricing</a></div>
-      <span class="demo">Sample figures are fictional. Seller-submitted revenue is not independently verified.</span>
+      <span class="demo" id="trust-note">Seller-submitted revenue is not independently verified.</span>
     </div>
     <aside class="hero-panel">
       <div class="hero-panel-top"><span class="tag sale">Seller pricing</span><span class="hero-mark" aria-hidden="true">↗</span></div>
@@ -304,15 +317,31 @@ td a{text-decoration:none}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px;text-decoration:none}
 .card:hover{border-color:var(--muted)}
 .card p{margin:0;color:var(--muted);font-size:14px}
+.sale-searchbar{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(3,minmax(150px,.8fr)) auto;gap:9px;margin:18px 0 14px}
+.sale-searchbar input,.sale-searchbar select{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sale-searchbar .btn{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-main{display:grid;gap:13px;text-decoration:none;min-width:0}
+.card-promo{min-height:24px}
+@media (max-width:900px){.sale-searchbar{grid-template-columns:repeat(2,minmax(0,1fr))}.sale-searchbar input{grid-column:1/-1}}
+@media (max-width:520px){.sale-searchbar{grid-template-columns:1fr}.sale-searchbar input{grid-column:auto}.sale-searchbar .btn{justify-content:center}}
 </style>
 <div class="wrap">
   <div class="pagehead">
     <h1>Startups for sale</h1>
     <p>Browse SaaS, AI and mobile businesses with an asking price beside their revenue. Check the seller’s details and discuss the terms directly.</p>
-    <span class="demo" style="margin-top:14px">Sample listings. Not real offers.</span>
+    <span class="demo" id="sale-demo-note" style="margin-top:14px">Sample data is shown only in the local demo.</span>
   </div>
   <div class="fgroup"><span class="lab">Type</span><div class="pills" id="f-type" role="group" aria-label="Type"></div></div>
   <div class="fgroup"><span class="lab">Asking price</span><div class="pills" id="f-price" role="group" aria-label="Asking price"></div></div>
+  <div class="sale-searchbar">
+    <label class="sr-only" for="q-sale">Search businesses for sale</label><input id="q-sale" type="search" placeholder="Search deals, categories or founders">
+    <label class="sr-only" for="s-cat">Category</label><select id="s-cat"><option value="All">All categories</option></select>
+    <label class="sr-only" for="s-mrr">Minimum MRR</label><select id="s-mrr"><option value="0">Any MRR</option><option value="500">$500+ MRR</option><option value="1000">$1K+ MRR</option><option value="5000">$5K+ MRR</option><option value="10000">$10K+ MRR</option></select>
+    <label class="sr-only" for="s-multiple">Maximum multiple</label><select id="s-multiple"><option value="0">Any multiple</option><option value="2">Under 2x</option><option value="3">Under 3x</option><option value="5">Under 5x</option><option value="10">Under 10x</option></select>
+    <button class="btn" id="clear-sale-filters" type="button">Clear filters</button>
+  </div>
   <div class="frow">
     <span class="muted" id="sale-count" aria-live="polite"></span>
     <select id="s-sort" aria-label="Sort listings">
@@ -324,6 +353,20 @@ td a{text-decoration:none}
   </div>
   <div class="grid" id="sale"></div>
 </div>
+</section>
+
+<!-- SAVED LISTINGS -->
+<section id="v-saved" data-view hidden>
+  <style>.compare-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:20px 0 32px}.compare-table{border-collapse:collapse;width:100%;min-width:620px;text-align:left}.compare-table th,.compare-table td{padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}.compare-table th:first-child{color:var(--muted);font-weight:500;width:145px}.compare-table td{font-family:var(--f-mono);font-size:13px}.compare-table a{font-family:var(--f-body);font-weight:600}</style>
+  <div class="wrap">
+    <div class="pagehead">
+      <h1>Your saved startups</h1>
+      <p>Keep a shortlist while you compare asking prices, revenue and fit. Saved listings are stored on this device.</p>
+    </div>
+    <h2 class="h2">Compare your shortlist</h2>
+    <div class="compare-wrap" id="compare-list"></div>
+    <div class="grid" id="saved-list"></div>
+  </div>
 </section>
 
 <!-- STARTUP PROFILE -->
@@ -392,9 +435,9 @@ dl.facts dd{margin:0}
 </style>
 <div class="wrap">
   <div class="pagehead">
-    <h1>Simple, low fees</h1>
+    <h1>List free. Promote when ready.</h1>
     <p id="pr-lead"></p>
-    <p class="muted" style="font-size:13px">Paid listing tiers use Razorpay Checkout. The 3% completed-sale fee and third-party escrow are separate.</p>
+    <p class="muted" style="font-size:13px">Paid sale tiers are one-time purchases. The 3% sale fee is not automatically collected yet; arrange third-party escrow directly.</p>
   </div>
   <div class="plans" id="plans"></div>
   <p id="checkout-msg" role="status" class="muted"></p>
@@ -410,7 +453,7 @@ dl.facts dd{margin:0}
 
   <div class="sec">
     <h2>How a sale works</h2>
-    <p>Startup Exchange does not provide escrow or process sales in this preview. Arrange a third-party escrow provider directly; their fees are separate.</p>
+    <p>Contact the seller, agree on terms and use a third-party escrow provider. Startup Exchange does not hold funds or manage asset transfers.</p>
     <ol class="steps" id="steps"></ol>
   </div>
 
@@ -428,17 +471,19 @@ dl.facts dd{margin:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:520px){.two{grid-template-columns:1fr}}
 .note{font-size:13px;color:var(--muted);background:var(--chip);border-radius:9px;padding:11px 13px}
+.public-contact{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px}
+.public-contact input{width:auto;margin-top:4px;accent-color:var(--accent)}
 .ok{color:var(--up);font-weight:600}
 </style>
 <div class="wrap">
   <div class="pagehead">
     <h1>List your startup</h1>
-    <p>Tell us about your business. New listings are reviewed before publication; revenue remains labeled as seller-submitted until verification is connected.</p>
+    <p>Create a free profile or add an asking price to sell. New listings are reviewed before publication; revenue stays seller-submitted until a verification provider is connected.</p>
   </div>
   <form class="form" id="form" novalidate>
     <div class="two">
       <div class="f"><label for="f-name">Startup name</label><input id="f-name" required placeholder="Acme Analytics"></div>
-      <div class="f"><label for="f-url">Website</label><input id="f-url" placeholder="https://"></div>
+      <div class="f"><label for="f-url">Website</label><input id="f-url" type="url" required placeholder="https://company.com"></div>
     </div>
     <div class="two">
       <div class="f"><label for="f-founder">Founder name</label><input id="f-founder" placeholder="Your name"></div>
@@ -452,8 +497,22 @@ dl.facts dd{margin:0}
       <div class="f"><label for="f-year">Founded</label><input id="f-year" type="number" min="2000" max="2026" placeholder="2024"></div>
       <div class="f"><label for="f-ask">Asking price (USD, optional)</label><input id="f-ask" type="number" min="0" inputmode="numeric" placeholder="Leave empty if not for sale"></div>
     </div>
+    <div class="two">
+      <div class="f"><label for="f-margin">Profit margin (optional, %)</label><input id="f-margin" type="number" min="0" max="100" placeholder="Not verified"></div>
+      <div class="f"><label for="f-city">Location</label><input id="f-city" placeholder="City, country"></div>
+    </div>
+    <div class="f"><label for="f-history">Monthly recurring revenue for the last 12 months (optional, USD)</label><input id="f-history" placeholder="12 values, oldest to newest, separated by commas"><small class="muted">These values are self-reported. Leave blank if you only have current MRR.</small></div>
+    <div class="two">
+      <div class="f"><label for="f-audience">Primary customer</label><select id="f-audience"><option value="">Choose customer type</option><option>B2B</option><option>B2C</option><option>Both</option></select></div>
+      <div class="f"><label for="f-team">Team size</label><input id="f-team" type="number" min="1" max="500" placeholder="1"></div>
+    </div>
+    <div class="two">
+      <div class="f"><label for="f-channels">Marketing channels</label><input id="f-channels" placeholder="SEO, referrals, newsletter"></div>
+      <div class="f"><label for="f-stack">Tech stack</label><input id="f-stack" placeholder="Next.js, PostgreSQL"></div>
+    </div>
     <div class="f"><label for="f-desc">One line description</label><textarea id="f-desc" maxlength="200" placeholder="What does it do and who pays for it?"></textarea></div>
-    <div class="f"><label for="f-mail">Contact email</label><input id="f-mail" type="email" placeholder="you@company.com"></div>
+    <div class="f"><label for="f-mail">Buyer contact email</label><input id="f-mail" type="email" placeholder="you@company.com"></div>
+    <label class="public-contact"><input type="checkbox" id="f-public-contact" checked><span>I agree to display this email publicly so interested buyers can contact me directly.</span></label>
     <div class="note">Revenue figures entered here are <b>Self-reported</b>. Razorpay processes listing fees only; revenue verification is not connected.</div>
     <div class="note" id="feenote" style="border-left:3px solid var(--accent)"></div>
     <div class="f"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="f-fee" style="width:auto;margin-top:4px"><span id="f-fee-t"></span></label></div>
@@ -479,7 +538,7 @@ dl.facts dd{margin:0}
   <div class="pagehead">
     <h1>Questions</h1>
     <p>How listing, verification, fees and sales work at launch.</p>
-    <span class="demo" style="margin-top:14px">This preview does not have the backend yet, so connecting a payment account and escrow are not live.</span>
+    <span class="demo" style="margin-top:14px">Revenue verification and escrow are not connected. Check each business and arrange escrow with a provider before paying.</span>
   </div>
   <div class="faq" id="faq"></div>
 </div>
@@ -490,14 +549,25 @@ dl.facts dd{margin:0}
 <style>
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13px}
 footer .wrap{display:grid;gap:14px}
-footer nav{display:flex;gap:18px;flex-wrap:wrap}
-footer nav a{text-decoration:none}
-footer nav a:hover{color:var(--ink)}
+footer .footer-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:5px 0 10px}
+footer .footer-group{display:grid;align-content:start;gap:7px}
+footer .footer-group b{color:var(--ink);font-size:14px;margin-bottom:3px}
+footer .footer-group a{text-decoration:none;width:max-content;max-width:100%}
+footer .footer-group a:hover{color:var(--ink)}
+@media(max-width:720px){footer .footer-groups{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){footer .footer-groups{grid-template-columns:1fr}}
 footer .legal{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer .theme-setting{display:flex;align-items:center;gap:9px}
+footer .theme-setting select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 9px}
 </style>
 <footer><div class="wrap">
-  <nav aria-label="Footer"><a href="#leaderboard">Leaderboard</a><a href="#for-sale">Startups for sale</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#submit">List your startup</a></nav>
-  <div class="legal"><span>© 2026 Startup Exchange</span><span>Sample data for design preview. Replace with real, confirmed figures before launch.</span></div>
+  <div class="footer-groups">
+    <nav class="footer-group" aria-label="Buy and sell"><b>Buy and sell</b><a href="#for-sale">All startups for sale</a><a href="#for-sale" data-sale-category="SaaS">SaaS for sale</a><a href="#for-sale" data-sale-category="Mobile apps">Apps for sale</a><a href="#for-sale" data-sale-category="AI">AI businesses for sale</a><a href="#for-sale" data-sale-price="10000">Startups under $10K</a><a href="#submit">Sell your startup</a></nav>
+    <nav class="footer-group" aria-label="Browse"><b>Browse startups</b><a href="#leaderboard">Revenue leaderboard</a><a href="#leaderboard" data-focus-search="true">Search startups</a><a href="#leaderboard" data-board-sort="age">Recently added</a><a href="#leaderboard" data-focus-search="tech">Tech stack</a><a href="#leaderboard" data-focus-search="marketing">Marketing channels</a><a href="#saved">Compare saved startups</a></nav>
+    <nav class="footer-group" aria-label="Resources"><b>Resources</b><a href="#pricing">Advertise and pricing</a><a href="#faq">Frequently asked questions</a><a href="#submit">Create a free listing</a></nav>
+  </div>
+  <label class="theme-setting" for="theme-mode">Appearance <select id="theme-mode" aria-label="Color theme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  <div class="legal"><span>© 2026 Startup Exchange</span><span>Revenue is seller-submitted unless a listing says otherwise. Verify claims before buying.</span></div>
 </div></footer>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -506,18 +576,17 @@ footer .legal{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between
 const COLORS=["#0a7a4a","#2f5fb3","#a3461f","#7a3fa0","#b7791f","#13736f","#b0366b","#46508a"];
 const CATS=["SaaS","AI","Developer tools","E-commerce","Mobile apps","Marketing","Fintech","Education","Productivity","Design tools","Analytics","Health and fitness","Customer support","Sales","Security","No-code"];
 const TYPES=["SaaS","AI","Mobile app","Micro-SaaS"];
-// Every price on this site comes from this one object. Change a number here and every page follows.
-// The backend keeps the same numbers in lib/pricing.ts and the pricing_versions table.
+// Keep seller prices and promotion benefits together so every page uses the same plan terms.
 const PRICING={
   version:"launch-2026-12-v2",
   plans:[
-    {id:"basic",name:"Free Listing",priceCents:0,interval:null,features:["Create a public startup listing","Add your business details and asking price","Receive buyer inquiries"]},
-    {id:"launch",name:"Launch",priceCents:2200,interval:"one-time",features:["One-time sale listing tier","Public business profile and metrics","Buyer inquiries"]},
-    {id:"growth",name:"Growth",priceCents:17900,interval:"one-time",hl:true,features:["One-time sale listing tier","Featured marketplace placement","Buyer inquiries"]},
-    {id:"scale",name:"Scale",priceCents:49900,interval:"one-time",features:["One-time sale listing tier","Premium marketplace placement","Buyer inquiries"]}
+    {id:"basic",name:"Free Listing",priceCents:0,interval:null,features:["Public startup profile after review","Add asking price and business details","Standard marketplace placement"]},
+    {id:"launch",name:"Launch",priceCents:2200,interval:"one-time",features:["Public sale listing","Standard marketplace placement","Direct buyer contact"]},
+    {id:"growth",name:"Growth",priceCents:17900,interval:"one-time",hl:true,features:["Featured deal card for 30 days","Promoted label on your listing","Direct buyer contact"]},
+    {id:"scale",name:"Scale",priceCents:49900,interval:"one-time",features:["Pinned placement for 30 days","Priority featured deal card","Promoted label and premium styling"]}
   ],
   fee:{rateBps:300,payer:"seller",minCents:0,maxCents:null},
-  steps:[["Inquiry","A buyer sends a message, with an optional offer."],["Offer accepted","Seller agrees to the price in principle."],["Agreement signed","NDA or LOI, then the purchase agreement. Fee terms are locked."],["Escrow funded","The buyer pays into third party escrow."],["Assets transferred","Seller hands over code, domain, accounts and customers."],["Buyer accepts","The buyer confirms everything works as described."],["Funds released","Escrow pays the seller. The fee is deducted at payout."]],
+  steps:[["Contact seller","A buyer sends an inquiry and optional offer."],["Discuss the business","Review revenue, costs, customers and transfer needs."],["Agree in writing","Record the price, assets, timeline and fee terms."],["Use third-party escrow","Buyer and seller choose and fund an escrow provider."],["Transfer the assets","Seller transfers the agreed code, domain and accounts."],["Confirm receipt","Buyer checks the assets against the agreement."],["Close the sale","The escrow provider releases funds under its terms."]],
 };
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -527,7 +596,7 @@ const dollars=c=>"$"+(c/100).toLocaleString("en-US",{minimumFractionDigits:c%100
 const pctText=bps=>(bps/100).toFixed(2).replace(/\.?0+$/,"")+"%";
 function feeFor(cents){let f=Math.round(cents*PRICING.fee.rateBps/10000);f=Math.max(f,PRICING.fee.minCents);if(PRICING.fee.maxCents!==null)f=Math.min(f,PRICING.fee.maxCents);return Math.min(f,cents);}
 const featPlan=()=>PRICING.plans.find(p=>p.id==="growth");
-const feeLine=()=>`Base listing is free. Optional sale listing tiers are $22, $179, and $499 one time. A ${pctText(PRICING.fee.rateBps)} fee applies when a sale completes. Escrow provider fees are separate.`;
+const feeLine=()=>`Base listing is free. Optional sale listing tiers are $22, $179, and $499 one time. The seller closing fee is ${pctText(PRICING.fee.rateBps)}; escrow provider fees are separate.`;
 
 // Fictional sample companies. All figures are invented. mrr and ask are in USD, m is profit margin in percent.
 const D=[
@@ -551,7 +620,8 @@ const D=[
  {name:"Snapnote Widgets",cat:"Developer tools",type:"Micro-SaaS",mrr:260,g:-3.5,year:2023,city:"Helsinki, Finland",desc:"Embeddable feedback widget for docs sites.",founder:"Eero Virtanen",aud:"B2B",team:1,ch:["GitHub","SEO"],st:["TypeScript"],subs:52,ask:4600,m:90}
 ];
 const slugify=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const S=D.map((r,i)=>Object.assign({ask:0,m:0},r,{id:i,slug:slugify(r.name),color:COLORS[i%COLORS.length],demo:true}));
+const LOCAL_DEMO=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+let S=LOCAL_DEMO?D.map((r,i)=>Object.assign({ask:0,m:0},r,{id:i,slug:slugify(r.name),color:COLORS[i%COLORS.length],demo:true})):[];
 // deterministic 12 month history ending at current MRR
 function hist(s){const out=[];let v=s.mrr;let seed=s.id*7+3;
   for(let i=11;i>=0;i--){out[i]=v;seed=(seed*9301+49297)%233280;const noise=(seed/233280-.5)*0.05;
@@ -559,7 +629,7 @@ function hist(s){const out=[];let v=s.mrr;let seed=s.id*7+3;
   return out.map(Math.round);}
 S.forEach(s=>{s.h=hist(s);s.total=s.h.reduce((a,b)=>a+b,0);});
 const mult=s=>s.ask&&s.mrr?s.ask/(s.mrr*12):0;
-const pct=g=>`<span class="num ${g>=0?"up":"dn"}">${g>=0?"+":""}${g.toFixed(1)}%</span>`;
+const pct=g=>Number.isFinite(g)?`<span class="num ${g>=0?"up":"dn"}">${g>=0?"+":""}${g.toFixed(1)}%</span>`:'<span class="muted">Not provided</span>';
 const avatar=(s,lg)=>`<span class="av${lg?" lg":""}" style="background:${s.color}">${esc(s.name[0])}</span>`;
 const href=s=>"#startup-"+s.slug;
 function spark(h,w,hh,col){const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;
@@ -570,54 +640,85 @@ function spark(h,w,hh,col){const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;
 
 // state kept across reloads
 let cat="All",stype="All",sprice=0;
+let savedIds=new Set();
+try{savedIds=new Set(JSON.parse(localStorage.getItem("startup-exchange-saved")||"[]").map(String));}catch{}
+function saved(s){return savedIds.has(String(s.id));}
+function saveButton(s){return `<button class="save-btn${saved(s)?" is-saved":""}" type="button" data-save="${esc(s.id)}" aria-pressed="${saved(s)}" aria-label="${saved(s)?"Remove":"Save"} ${esc(s.name)}">${saved(s)?"Saved":"Save"}</button>`;}
+function promoRank(s){if(!s.paidTier||!s.paidAt)return 0;const paid=Date.parse(s.paidAt);if(!Number.isFinite(paid))return 0;const days=(Date.now()-paid)/86400000;if(days<0||days>30)return 0;return s.paidTier==="scale"?3:s.paidTier==="growth"?2:0;}
+function promoTag(s){return promoRank(s)?`<span class="tag promoted">${s.paidTier==="scale"?"Pinned": "Featured"} · promoted</span>`:"";}
+function toggleSaved(id){const key=String(id),current=S.find(s=>String(s.id)===key);savedIds.has(key)?savedIds.delete(key):savedIds.add(key);try{localStorage.setItem("startup-exchange-saved",JSON.stringify([...savedIds]));}catch{}renderSaved();renderDeals();renderRows();renderSale();if(current&&location.hash===href(current))route();}
 
 // ticker and stats
-function renderTape(){const items=S.filter(s=>!s.pending).map(s=>`<span>${esc(s.name.toUpperCase())}<b>${kfmt(s.mrr)}</b><b class="${s.g>=0?"u":"d"}">${s.g>=0?"▲":"▼"} ${Math.abs(s.g).toFixed(1)}%</b></span>`).join("");
-  $("tape").innerHTML=items+items;}
-function renderStats(){const tot=S.reduce((a,s)=>a+s.mrr,0);const sale=S.filter(s=>s.ask).length;const avg=S.reduce((a,s)=>a+s.g,0)/S.length;
-  $("stats").innerHTML=[["Sample MRR",usd(tot)],["Sample startups",S.length],["For sale",sale],["Avg. 30D growth",(avg>=0?"+":"")+avg.toFixed(1)+"%"]]
+function renderTape(){const items=S.filter(s=>!s.pending).map(s=>`<span>${esc(s.name.toUpperCase())}<b>${kfmt(s.mrr)}</b>${Number.isFinite(s.g)?`<b class="${s.g>=0?"u":"d"}">${s.g>=0?"▲":"▼"} ${Math.abs(s.g).toFixed(1)}%</b>`:"<b>growth n/a</b>"}</span>`).join("");
+  $("tape").innerHTML=items?items+items:`<span>STARTUP EXCHANGE · BE THE FIRST TO LIST YOUR BUSINESS</span>`;}
+function renderStats(){const tot=S.reduce((a,s)=>a+s.mrr,0);const sale=S.filter(s=>s.ask).length;const growth=S.filter(s=>Number.isFinite(s.g)),avg=growth.length?growth.reduce((a,s)=>a+s.g,0)/growth.length:null;
+  const demo=S.some(s=>s.demo);
+  $("stats").innerHTML=[[demo?"Sample MRR":"Listed MRR",usd(tot)],[demo?"Sample startups":"Startups listed",S.length],["For sale",sale],["Avg. 30D growth",avg===null?"—":(avg>=0?"+":"")+avg.toFixed(1)+"%"]]
    .map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");}
 
 // leaderboard
 function renderDeals(){
-  const list=S.filter(s=>s.ask&&!s.pending).sort((a,b)=>mult(a)-mult(b)).slice(0,4);
-  $("deals").innerHTML=list.map(s=>`<a class="deal" href="${href(s)}"><div class="co">${avatar(s)}<div><b>${esc(s.name)}</b><small>${esc(s.type)} · ${esc(s.cat)}</small></div></div>
-    <div class="row"><b>${usd(s.ask)}</b><small>${mult(s).toFixed(1)}x yearly revenue</small></div>
-    <div class="row"><small>MRR ${usd(s.mrr)}</small>${pct(s.g)}</div></a>`).join("");}
+  const list=S.filter(s=>s.ask&&!s.pending).sort((a,b)=>promoRank(b)-promoRank(a)||mult(a)-mult(b)).slice(0,4);
+  $("deals").innerHTML=list.length?list.map(s=>`<article class="deal"><div class="deal-top"><a class="co" href="${href(s)}">${avatar(s)}<div><b>${esc(s.name)}</b><small>${esc(s.type)} · ${esc(s.cat)}</small></div></a>${saveButton(s)}</div>
+    <div>${promoTag(s)}</div><div class="row"><b>${usd(s.ask)}</b><small>${mult(s).toFixed(1)}x yearly revenue</small></div>
+    <div class="row"><small>MRR ${usd(s.mrr)}</small>${pct(s.g)}</div></article>`).join(""):`<div class="empty-card"><b>No live deals yet</b><p>List your business to be one of the first opportunities buyers can review.</p><a class="btn pri" href="#submit">List your startup</a></div>`;}
 function renderCats(){
   const counts={};S.forEach(s=>counts[s.cat]=(counts[s.cat]||0)+1);
   const present=CATS.filter(c=>counts[c]);
   $("cats").innerHTML=[["All",S.length],...present.map(c=>[c,counts[c]])].map(([c,n])=>`<button class="pill" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} (${n})</button>`).join("");}
 function renderRows(){
   const q=$("q").value.trim().toLowerCase(),sort=$("sort").value;
-  let list=S.filter(s=>(cat==="All"||s.cat===cat)&&(!q||(s.name+s.desc+s.cat+s.type+(s.founder||"")).toLowerCase().includes(q)));
-  list.sort((a,b)=>sort==="mrr"?b.mrr-a.mrr:sort==="growth"?b.g-a.g:b.year-a.year||b.id-a.id);
+  let list=S.filter(s=>(cat==="All"||s.cat===cat)&&(!q||[s.name,s.desc,s.cat,s.type,s.founder,s.city,s.aud,...(s.ch||[]),...(s.st||[])].join(" ").toLowerCase().includes(q)));
+  const added=s=>Date.parse(s.createdAt)||Number(s.year)||0;
+  list.sort((a,b)=>promoRank(b)-promoRank(a)||(sort==="mrr"?b.mrr-a.mrr:sort==="growth"?(Number(b.g)||0)-(Number(a.g)||0):added(b)-added(a)||String(b.id).localeCompare(String(a.id))));
   $("rows").innerHTML=list.length?list.map((s,i)=>`<tr data-slug="${s.slug}">
     <td class="num">${i+1}</td>
     <td><a class="co" href="${href(s)}">${avatar(s)}<div><b>${esc(s.name)}</b><small>${esc(s.cat)} · ${esc(s.city)}</small></div></a></td>
     <td>${esc(s.founder||"")}</td>
     <td class="num"><b>${usd(s.mrr)}</b></td><td>${pct(s.g)}</td>
-    <td>${spark(s.h,96,28,s.g>=0?"var(--up)":"var(--down)")}</td>
+    <td>${spark(s.h,96,28,Number.isFinite(s.g)&&s.g<0?"var(--down)":"var(--up)")}</td>
     <td class="num">${s.ask?usd(s.ask)+" · "+mult(s).toFixed(1)+"x":"Not for sale"}</td>
-    <td>${s.pending?'<span class="tag">Pending review</span>':s.ask?'<span class="tag sale">For sale</span>':'<span class="tag">Operating</span>'}</td></tr>`).join(""):`<tr><td colspan="8" class="empty">No startups match your search.</td></tr>`;}
+    <td>${promoTag(s)} ${s.pending?'<span class="tag">Pending review</span>':s.ask?'<span class="tag sale">For sale</span>':'<span class="tag">Operating</span>'}</td></tr>`).join(""):`<tr><td colspan="8" class="empty">${S.length?"No startups match your search.":"No public startup listings yet. Be the first seller to list a business."}</td></tr>`;}
 
 // for sale
 const TYPE_CHIPS=[["All",()=>true],["SaaS",s=>s.type==="SaaS"],["AI",s=>s.type==="AI"],["Mobile apps",s=>s.type==="Mobile app"],["Micro-SaaS",s=>s.type==="Micro-SaaS"],["Profit margin 30%+",s=>s.m>=30]];
 const PRICE_CHIPS=[["Any price",0],["Under $5K",5000],["Under $10K",10000],["Under $25K",25000],["Under $50K",50000],["Under $100K",100000]];
 function renderFilters(){
   $("f-type").innerHTML=TYPE_CHIPS.map(c=>`<button class="pill" data-t="${esc(c[0])}" aria-pressed="${c[0]===stype}">${esc(c[0])}</button>`).join("");
-  $("f-price").innerHTML=PRICE_CHIPS.map(c=>`<button class="pill" data-p="${c[1]}" aria-pressed="${c[1]===sprice}">${esc(c[0])}</button>`).join("");}
+  $("f-price").innerHTML=PRICE_CHIPS.map(c=>`<button class="pill" data-p="${c[1]}" aria-pressed="${c[1]===sprice}">${esc(c[0])}</button>`).join("");
+  const current=$("s-cat").value||"All";
+  $("s-cat").innerHTML='<option value="All">All categories</option>'+CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("s-cat").value=CATS.includes(current)?current:"All";
+}
+function listingCard(s){return `<article class="card">
+  <div class="card-top"><a class="co" href="${href(s)}">${avatar(s)}<div><b>${esc(s.name)}</b><small>${esc(s.type)} · ${esc(s.cat)}</small></div></a>${saveButton(s)}</div>
+  <a class="card-main" href="${href(s)}"><div class="card-promo">${promoTag(s)}</div><p>${esc(s.desc)}</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="price">${s.ask?usd(s.ask):"Not for sale"}</div>${s.demo?'<span class="tag">Sample</span>':s.ask?'<span class="tag sale">For sale</span>':'<span class="tag">Operating</span>'}</div>
+    <div class="kv"><div><small>MRR</small><b>${kfmt(s.mrr)}</b></div><div><small>Multiple</small><b>${s.ask?mult(s).toFixed(1)+"x":"—"}</b></div><div><small>30d</small><b class="${Number.isFinite(s.g)?(s.g>=0?"up":"dn"):"muted"}">${s.pending||!Number.isFinite(s.g)?"—":(s.g>=0?"+":"")+s.g.toFixed(1)+"%"}</b></div></div>
+  </a></article>`;}
 function renderSale(){
   const pred=(TYPE_CHIPS.find(c=>c[0]===stype)||TYPE_CHIPS[0])[1],sort=$("s-sort").value;
-  const list=S.filter(s=>s.ask&&pred(s)&&(!sprice||s.ask<sprice));
-  list.sort((a,b)=>sort==="mrr"?b.mrr-a.mrr:sort==="price"?a.ask-b.ask:sort==="new"?b.year-a.year||b.id-a.id:mult(a)-mult(b));
-  $("sale-count").textContent=list.length+(list.length===1?" startup":" startups");
-  $("sale").innerHTML=list.length?list.map(s=>`<a class="card" href="${href(s)}" aria-label="Open ${esc(s.name)}">
-    <div class="co">${avatar(s)}<div><b>${esc(s.name)}</b><small>${esc(s.type)} · ${esc(s.cat)}</small></div></div>
-    <p>${esc(s.desc)}</p>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="price">${usd(s.ask)}</div>${s.pending?'<span class="tag">Pending review</span>':'<span class="tag">Sample listing</span>'}</div>
-    <div class="kv"><div><small>MRR</small><b>${kfmt(s.mrr)}</b></div><div><small>Multiple</small><b>${mult(s).toFixed(1)}x</b></div><div><small>30d</small><b class="${s.g>=0?"up":"dn"}">${s.g>=0?"+":""}${s.g.toFixed(1)}%</b></div></div>
-  </a>`).join(""):'<p class="empty" style="grid-column:1/-1">No startups match these filters.</p>';}
+  const query=$("q-sale").value.trim().toLowerCase(),category=$("s-cat").value;
+  const minRevenue=+$("s-mrr").value||0,maxMultiple=+$("s-multiple").value||0;
+  const list=S.filter(s=>s.ask&&pred(s)&&(!sprice||s.ask<sprice)&&(category==="All"||s.cat===category)&&s.mrr>=minRevenue&&(!maxMultiple||mult(s)<=maxMultiple)&&(!query||[s.name,s.desc,s.cat,s.type,s.founder,s.city].join(" ").toLowerCase().includes(query)));
+  const compare=(a,b)=>sort==="mrr"?b.mrr-a.mrr:sort==="price"?a.ask-b.ask:sort==="new"?(Date.parse(b.createdAt)||Number(b.year)||0)-(Date.parse(a.createdAt)||Number(a.year)||0)||String(b.id).localeCompare(String(a.id)):mult(a)-mult(b);
+  list.sort((a,b)=>promoRank(b)-promoRank(a)||compare(a,b));
+  $("sale-count").textContent=list.length+(list.length===1?" startup":" startups")+" for sale";
+  $("sale").innerHTML=list.length?list.map(listingCard).join(""):`<div class="empty-card"><b>${S.length?"No deals match these filters":"The marketplace is getting started"}</b><p>${S.length?"Try a broader price, revenue or category filter.":"No public sale listings are available yet. Sellers can submit a business to join the review queue."}</p><a class="btn pri" href="#submit">List a startup</a></div>`;
+}
+function renderSaved(){
+  const count=$("saved-count");if(count)count.textContent=String(S.filter(saved).length);
+  renderCompare();
+  const target=$("saved-list");if(!target)return;
+  const list=S.filter(saved);
+  target.innerHTML=list.length?list.map(listingCard).join(""):'<div class="empty-card"><b>No saved startups yet</b><p>Open a listing and save it to build a buyer shortlist on this device.</p><a class="btn pri" href="#for-sale">Browse startups for sale</a></div>';
+}
+function renderCompare(){
+  const target=$("compare-list");if(!target)return;const list=S.filter(saved).slice(0,4);
+  if(list.length<2){target.innerHTML='<p class="muted" style="padding:14px">Save at least two startups to compare their asking prices, MRR, multiples and business details here.</p>';return;}
+  const rows=[["MRR",s=>usd(s.mrr)],["Asking price",s=>s.ask?usd(s.ask):"Not for sale"],["Revenue multiple",s=>s.ask&&s.mrr?mult(s).toFixed(1)+"x":"—"],["Profit margin",s=>s.m?s.m+"%":"Not provided"],["Category",s=>s.cat],["Business type",s=>s.type],["Customers",s=>s.aud||"Not provided"],["Team",s=>s.team||"Not provided"],["Founded",s=>s.year],["Marketing",s=>(s.ch||[]).join(", ")||"Not provided"],["Tech stack",s=>(s.st||[]).join(", ")||"Not provided"]];
+  target.innerHTML=`<table class="compare-table"><thead><tr><th>Details</th>${list.map(s=>`<th><a href="${href(s)}">${esc(s.name)}</a></th>`).join("")}</tr></thead><tbody>${rows.map(([label,get])=>`<tr><th>${esc(label)}</th>${list.map(s=>`<td>${esc(get(s))}</td>`).join("")}</tr>`).join("")}</tbody></table>${S.filter(saved).length>4?'<p class="muted" style="padding:0 14px">Showing the first four saved startups.</p>':''}`;
+}
 
 // startup profile
 function bigChart(s){
@@ -635,22 +736,23 @@ function bigChart(s){
 const chipsOf=a=>a&&a.length?`<div class="chips">${a.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:'<span class="muted">Not provided</span>';
 function renderProfile(s){
   const sr=s.pending?" (self-reported)":"";
-  const tiles=[["MRR"+sr,usd(s.mrr)],["30 day growth",s.pending?"Not available":pct(s.g)],["12 month revenue"+sr,usd(s.total)],["Active subscriptions",s.subs!=null?s.subs.toLocaleString("en-US"):"Not provided"],["Founded",esc(s.year)],["Location",esc(s.city)]];
+  const hasHistory=Array.isArray(s.h)&&s.h.length===12&&s.historyProvided;
+  const tiles=[["MRR"+sr,usd(s.mrr)],["30 day growth",s.pending||!Number.isFinite(s.g)?"Not provided":pct(s.g)],["Annualized MRR",usd(s.mrr*12)],["Active subscriptions",s.subs!=null?s.subs.toLocaleString("en-US"):"Not provided"],["Founded",esc(s.year)],["Location",esc(s.city)]];
   const verify=s.demo?`<p class="muted"><b>Sample company.</b> These figures are invented for this preview and have not been verified.</p>`
     :s.verified?`<p class="muted"><b>Verified.</b> Revenue is read directly from the founder's payment account with a read-only key.</p>`
     :`<p class="muted"><b>Self-reported.</b> The founder typed these figures. Revenue verification is not connected yet.</p>`;
   const sale=s.ask?`<div class="box sale-box"><h2>For sale</h2><div class="price">${usd(s.ask)}</div>
     <div class="kv"><div><small>Multiple</small><b>${mult(s).toFixed(1)}x</b></div><div><small>Margin</small><b>${s.m?s.m+"%":"n/a"}</b></div><div><small>MRR</small><b>${kfmt(s.mrr)}</b></div></div>
-    <p class="muted" style="font-size:13px;margin-bottom:12px">${s.demo?"Sample listing. Nothing here can be bought. ":""}A real sale would be paid through third party escrow. The seller pays the platform fee.${s.m?" Profit margin is self-reported.":""}</p>
-    <button class="btn pri" id="contact-btn" type="button">Contact seller</button>
-    <form id="inq" hidden novalidate><input id="i-email" type="email" placeholder="Your email" aria-label="Your email"><textarea id="i-msg" placeholder="Your message, and an offer if you have one" aria-label="Message"></textarea><div><button class="btn pri" type="submit">Send message</button></div><span id="inq-msg" role="status" class="muted" style="font-size:13px"></span></form></div>`:"";
+    <p class="muted" style="font-size:13px;margin-bottom:12px">${s.demo?"Sample listing. Nothing here can be bought. ":"Use third-party escrow and review the assets before paying. The 3% seller fee is not collected automatically yet."}${s.m?" Profit margin is self-reported.":""}</p>
+    ${s.demo?'<span class="tag">Sample only · no contact</span>':s.contactEmail?`<button class="btn pri" id="contact-btn" type="button">Contact seller</button><form id="inq" hidden novalidate><input id="i-name" maxlength="100" placeholder="Your name" aria-label="Your name"><input id="i-email" type="email" placeholder="Your email" aria-label="Your email"><input id="i-offer" type="number" min="0" step="100" placeholder="Offer amount in USD (optional)" aria-label="Offer amount"><textarea id="i-msg" maxlength="3000" placeholder="Tell the seller who you are and why the business interests you" aria-label="Message"></textarea><div><button class="btn pri" type="submit">Open email to seller</button></div><span id="inq-msg" role="status" class="muted" style="font-size:13px"></span></form>`:'<p class="muted">The seller has not enabled public buyer contact for this listing.</p>'}</div>`:"";
   const more=S.filter(o=>o!==s&&!o.pending&&(o.cat===s.cat||o.type===s.type)).sort((a,b)=>b.mrr-a.mrr).slice(0,3);
   $("profile").innerHTML=`<a class="back" href="#leaderboard">← Leaderboard</a>
   <div class="phead">${avatar(s,true)}<div class="ptitle"><h1>${esc(s.name)}</h1><p>${esc(s.desc)}</p>
     <div class="chips"><span class="chip">${esc(s.cat)}</span><span class="chip">${esc(s.type)}</span>${s.ask?'<span class="tag sale">For sale</span>':""}${s.demo?'<span class="tag">Sample</span>':""}${s.pending?'<span class="tag">Pending review</span>':""}</div></div></div>
+  <div class="profile-actions">${saveButton(s)}${s.website?`<a class="btn" href="${esc(s.website)}" target="_blank" rel="noopener noreferrer">Visit website ↗</a>`:""}</div>
   <div class="metrics">${tiles.map(t=>`<div class="mt"><small>${t[0]}</small><b>${t[1]}</b></div>`).join("")}</div>
   <div class="pgrid"><div>
-    <div class="box"><h2>MRR, last 12 months</h2>${s.pending?'<p class="muted">No revenue history yet. A chart appears once a payment account is connected.</p>':`<div class="chart">${bigChart(s)}</div>`}</div>
+    <div class="box"><h2>MRR, last 12 months</h2>${s.demo?`<div class="chart">${bigChart(s)}</div>`:hasHistory?`<div class="chart">${bigChart(s)}</div><p class="muted">Monthly figures are seller-submitted and have not been independently verified.</p>`:'<p class="muted">The seller has not provided 12 months of revenue history.</p>'}</div>
     <div class="box"><h2>Verification</h2>${verify}</div>
     <div class="box"><h2>About this startup</h2><dl class="facts">
       <dt>What it does</dt><dd>${esc(s.desc)}</dd>
@@ -668,7 +770,12 @@ function renderProfile(s){
   const cb=$("contact-btn");
   if(cb)cb.onclick=()=>{const f=$("inq");f.hidden=!f.hidden;if(!f.hidden)$("i-email").focus();};
   const inq=$("inq");
-  if(inq)inq.onsubmit=e=>{e.preventDefault();$("inq-msg").textContent=(!$("i-email").value.trim()||!$("i-msg").value.trim())?"Enter your email and a message.":"Preview only. Nothing was sent to the seller.";};
+  if(inq)inq.onsubmit=e=>{e.preventDefault();const buyerEmail=$("i-email").value.trim(),message=$("i-msg").value.trim(),seller=s.contactEmail;
+    if(!buyerEmail||!buyerEmail.includes("@")||!message){$("inq-msg").textContent="Enter a valid email and a message for the seller.";return;}
+    const offer=Number($("i-offer").value)||0,body=[`Hello ${s.founder||"seller"},`,``,`I am interested in ${s.name}.`,``,`Buyer: ${$("i-name").value.trim()||"Not provided"}`,`Email: ${buyerEmail}`,offer?`Offer: $${offer.toLocaleString("en-US")}`:"No offer amount included.",``,`Message:`,message,``,`Please reply to me directly.`].join("\n");
+    $("inq-msg").textContent="Your email app is opening with the inquiry. Send the draft to contact the seller.";
+    location.href=`mailto:${encodeURIComponent(seller)}?subject=${encodeURIComponent("Startup Exchange inquiry: "+s.name)}&body=${encodeURIComponent(body)}`;
+  };
 }
 
 // pricing page and fee disclosure, all built from PRICING
@@ -678,7 +785,7 @@ function renderPricing(){
   $("pr-lead").textContent=feeLine();
   const card=(name,big,unit,feat,hl,tier)=>`<div class="plan${hl?" hl":""}"><h3>${esc(name)}</h3><div class="amt">${big} <small>${esc(unit)}</small></div><ul>${feat.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${tier?`<button class="btn pri" type="button" data-checkout="${esc(tier)}">Choose ${esc(name)}</button>`:""}</div>`;
   $("plans").innerHTML=PRICING.plans.map(p=>card(p.name,p.priceCents?dollars(p.priceCents):"Free",p.interval||"",p.features,p.hl,p.priceCents?p.id:null)).join("")
-    +card("Successful Transaction Fee",pctText(PRICING.fee.rateBps),"of the sale price",["Applies when a business sale completes","Escrow provider fees are separate","Payment collection is not connected in this preview"],false);
+    +card("Seller Closing Fee",pctText(PRICING.fee.rateBps),"of the sale price",["Applies when a sale completes","Escrow fees are paid to your provider","Automatic fee collection is not live yet"],false);
   $("steps").innerHTML=PRICING.steps.map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join("");
   $("calc-price").addEventListener("input",calc);calc();
 if(!$("plans").dataset.checkoutBound){$("plans").dataset.checkoutBound="true";$("plans").addEventListener("click",async e=>{const button=e.target.closest("button[data-checkout]");if(!button)return;const status=$("checkout-msg"),listingId=localStorage.getItem("startup-exchange-listing-id");if(!listingId){status.textContent="Submit your startup first. Your paid tier will be attached to that listing.";return}button.disabled=true;status.textContent="Opening secure Razorpay checkout…";try{const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tier:button.dataset.checkout,listingId})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Checkout could not start.");if(!window.Razorpay)throw new Error("Razorpay Checkout did not load. Refresh and try again.");const checkout=new Razorpay({key:data.keyId,amount:data.amount,currency:data.currency,name:"Startup Exchange",description:data.name,order_id:data.orderId,handler:async result=>{status.textContent="Verifying payment with Razorpay…";try{const verified=await fetch("/api/checkout/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(result)});const proof=await verified.json();if(!verified.ok)throw new Error(proof.error||"Payment verification failed.");status.textContent="Payment confirmed. Your "+data.name+" tier is attached to your listing for review."}catch(err){status.textContent=err.message}},modal:{ondismiss:()=>{status.textContent="Checkout closed. No payment was confirmed."}}});checkout.open()}catch(err){status.textContent=err.message;button.disabled=false}})}
@@ -687,15 +794,17 @@ if(!$("plans").dataset.checkoutBound){$("plans").dataset.checkoutBound="true";$(
 
 // FAQ
 function renderFaq(){
-  const rate=pctText(PRICING.fee.rateBps),feat=featPlan();
+  const rate=pctText(PRICING.fee.rateBps);
   const qa=[
    ["Is it free to list my startup?",`<p>Yes. The base listing is free. Optional one-time sale listing tiers are $22, $179, and $499.</p>`],
-   ["What does a sale cost?",`<p>Nothing unless a sale completes through Startup Exchange. Then the fee is ${rate} of the sale price, paid by the ${PRICING.fee.payer}. You see this fee, and accept it, before you can list with an asking price.</p><p>Escrow provider charges are separate and shared by buyer and seller. The calculator on the <a href="#pricing">Pricing page</a> shows the fee for any price.</p>`],
-   ["How is revenue verified?",`<p>Revenue figures in this preview are sample data or seller-provided. Payment provider verification is not connected yet.</p>`],
-   
-   ["What do Self-reported and Verified mean?",`<p>Revenue figures are self-reported in this preview. Razorpay is used for listing tier payments only; it does not verify revenue.</p>`],
-   ["How does a sale work?",`<p>Buyers and sellers can discuss a listing. Startup Exchange does not currently process the sale or hold buyer funds. Use a third-party escrow provider and confirm its fees directly.</p>`],
-   ["Are payments and escrow connected?",`<p>No. This preview does not collect listing payments or transaction fees and does not provide escrow. Settle any sale and escrow fees directly with your chosen provider.</p>`]
+   ["What does a sale cost?",`<p>The listed seller closing fee is ${rate} of the sale price. It is not automatically collected by the platform yet. Escrow provider charges are separate; agree who pays them with the seller and provider.</p><p>The calculator on this page estimates the ${rate} fee for any price.</p>`],
+   ["How do I contact a seller?",`<p>Open a sale listing, add your name, email, optional offer and a message, then choose Open email to seller. Your email app prepares a message to the seller's public contact address.</p>`],
+   ["Can I save a startup?",`<p>Yes. Save a listing to keep it in the Saved page on this device. Saved listings are not synced between devices.</p>`],
+   ["How is revenue verified?",`<p>Revenue on this marketplace is seller-submitted unless the listing shows a verification label. Payment provider verification is not connected yet. Ask for evidence and do your own checks before making an offer.</p>`],
+   ["What do Self-reported and Verified mean?",`<p>Self-reported means the seller entered the figure. Verified should only appear after a provider integration confirms it; that integration is not connected yet. Razorpay is for listing tier payments, not revenue verification.</p>`],
+   ["How does a sale work?",`<p>Contact the seller, complete due diligence, agree in writing, then use a third-party escrow provider. Startup Exchange does not hold buyer funds, create acquisition agreements or manage asset transfers.</p>`],
+   ["Are payments and escrow connected?",`<p>Razorpay checkout is available for paid sale listing tiers when production keys are configured. The ${rate} closing fee is not automatically collected, and escrow is not integrated. Settle acquisition funds through your chosen escrow provider.</p>`],
+   ["How do paid promotion tiers work?",`<p>Launch ($22) creates a standard sale listing. Growth ($179) gets a featured card for 30 days. Scale ($499) gets pinned placement for 30 days. Paid placements are labeled as promoted.</p>`]
   ];
   $("faq").innerHTML=qa.map(x=>`<details><summary>${esc(x[0])}</summary><div class="ans">${x[1]}</div></details>`).join("");}
 
@@ -705,28 +814,50 @@ $("f-type-sel").innerHTML=TYPES.map(c=>`<option>${esc(c)}</option>`).join("");
 $("form").addEventListener("submit",async e=>{e.preventDefault();
   const name=$("f-name").value.trim(),m=$("msg");
   if(!name){m.className="";m.textContent="Enter your startup name.";$("f-name").focus();return;}
+  const website=$("f-url").value.trim(),desc=$("f-desc").value.trim(),contactEmail=$("f-mail").value.trim().toLowerCase(),contactPublic=$("f-public-contact").checked;
+  try{const u=new URL(website);if(!["http:","https:"].includes(u.protocol))throw Error();}catch{m.textContent="Enter a full website URL starting with https://.";$("f-url").focus();return;}
+  if(desc.length<20){m.textContent="Add at least 20 characters about the business and its customers.";$("f-desc").focus();return;}
+  if(contactPublic&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)){m.textContent="Enter a valid buyer contact email or turn off public contact.";$("f-mail").focus();return;}
   const ask=+$("f-ask").value||0;
   if(ask>0&&!$("f-fee").checked){m.className="";m.textContent="Accept the fees to list with an asking price.";$("f-fee").focus();return;}
+  if(+$("f-ask").value>0&&!contactPublic){m.textContent="To sell a startup, enable public buyer contact so buyers can reach you.";$("f-public-contact").focus();return;}
   const mrr=+$("f-mrr").value||0;
   let slug=slugify(name)||"startup";while(S.some(x=>x.slug===slug))slug+="-"+(S.length+1);
-  const listing={name,cat:$("f-cat").value,type:$("f-type-sel").value,mrr,year:+$("f-year").value||2026,desc:$("f-desc").value.trim()||"New listing.",ask,founder:$("f-founder").value.trim()||"Not provided"};
+  const margin=Number($("f-margin").value)||0,city=$("f-city").value.trim(),founder=$("f-founder").value.trim()||"Not provided";
+  const historyRaw=$("f-history").value.trim(),revenueHistory=historyRaw?historyRaw.split(",").map(x=>Number(x.trim())):[];
+  if(historyRaw&&(revenueHistory.length!==12||revenueHistory.some(x=>!Number.isFinite(x)||x<0||x>1000000000))){m.textContent="Enter exactly 12 non-negative monthly revenue values, oldest to newest.";$("f-history").focus();return;}
+  const channels=$("f-channels").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),stack=$("f-stack").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  const listing={name,website,contactEmail:contactPublic?contactEmail:"",contactPublic,cat:$("f-cat").value,type:$("f-type-sel").value,mrr,margin,city,year:+$("f-year").value||new Date().getFullYear(),desc,ask,founder,revenueHistory,audience:$("f-audience").value,team:Number($("f-team").value)||0,channels,stack};
   try{const res=await fetch("/api/listings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(listing)});const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not submit listing.");
-    localStorage.setItem("startup-exchange-listing-id",data.id);m.className="ok";m.innerHTML="Listing submitted for review. <a href=\"#pricing\">Choose a one-time sale tier</a> or stay on the free listing.";$("form").reset();
-  }catch(err){m.className="";m.textContent=err.message+" Start the app with: node server.js";}});
+    localStorage.setItem("startup-exchange-listing-id",data.id);m.className="ok";m.innerHTML=listing.ask?"Listing submitted for review. <a href=\"#pricing\">Choose a one-time sale tier</a> to publish it for sale.":"Free listing submitted for review. It will appear in the marketplace after approval.";$("form").reset();
+  }catch(err){m.className="";m.textContent=err.message;}});
 
 // events
 $("cats").addEventListener("click",e=>{const b=e.target.closest(".pill");if(!b)return;cat=b.dataset.c;renderCats();renderRows();});
 $("f-type").addEventListener("click",e=>{const b=e.target.closest(".pill");if(!b)return;stype=b.dataset.t;renderFilters();renderSale();});
 $("f-price").addEventListener("click",e=>{const b=e.target.closest(".pill");if(!b)return;sprice=+b.dataset.p;renderFilters();renderSale();});
 $("q").addEventListener("input",renderRows);$("sort").addEventListener("change",renderRows);$("s-sort").addEventListener("change",renderSale);
+function searchForSale(){$("q-sale").value=$("q").value.trim();location.hash="#for-sale";renderSale();}
+$("search-go").addEventListener("click",searchForSale);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchForSale();}});
+$("q-sale").addEventListener("input",renderSale);$("s-cat").addEventListener("change",renderSale);$("s-mrr").addEventListener("change",renderSale);$("s-multiple").addEventListener("change",renderSale);
+$("clear-sale-filters").addEventListener("click",()=>{$("q-sale").value="";$("s-cat").value="All";$("s-mrr").value="0";$("s-multiple").value="0";stype="All";sprice=0;$("s-sort").value="multiple";renderFilters();renderSale();});
+document.addEventListener("click",e=>{const button=e.target.closest("[data-save]");if(button){e.preventDefault();e.stopPropagation();toggleSaved(button.dataset.save);}});
 $("rows").addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("tr[data-slug]");if(r)location.hash="startup-"+r.dataset.slug;});
-$("theme").addEventListener("click",()=>{const r=document.documentElement;
-  const dark=r.dataset.theme?r.dataset.theme==="dark":true;
-  r.dataset.theme=dark?"light":"dark";});
+document.querySelector("footer").addEventListener("click",e=>{
+  const category=e.target.closest("[data-sale-category]");if(category){e.preventDefault();renderFilters();$("s-cat").value=category.dataset.saleCategory;location.hash="#for-sale";renderSale();return;}
+  const price=e.target.closest("[data-sale-price]");if(price){e.preventDefault();stype="All";sprice=Number(price.dataset.salePrice)||0;renderFilters();location.hash="#for-sale";renderSale();return;}
+  const sort=e.target.closest("[data-board-sort]");if(sort){e.preventDefault();$("sort").value=sort.dataset.boardSort;location.hash="#leaderboard";renderRows();return;}
+  const focus=e.target.closest("[data-focus-search]");if(focus){e.preventDefault();const kind=focus.dataset.focusSearch;$("q").placeholder=kind==="tech"?"Search technology stacks":kind==="marketing"?"Search marketing channels":"Search startups, categories or founders";location.hash="#leaderboard";setTimeout(()=>$("q").focus(),0);}
+});
+function applyTheme(mode){const root=document.documentElement;if(mode==="system")root.removeAttribute("data-theme");else root.dataset.theme=mode;try{localStorage.setItem("startup-exchange-theme",mode);}catch{}const select=$("theme-mode");if(select&&select.value!==mode)select.value=mode;}
+let initialTheme="system";try{initialTheme=localStorage.getItem("startup-exchange-theme")||"system";}catch{}if(!["system","dark","light"].includes(initialTheme))initialTheme="system";applyTheme(initialTheme);
+$("theme-mode").addEventListener("change",e=>applyTheme(e.target.value));
+$("theme").addEventListener("click",()=>{const modes=["system","dark","light"],current=$("theme-mode").value;applyTheme(modes[(modes.indexOf(current)+1)%modes.length]);});
 
 // router
-const VIEWS=["leaderboard","for-sale","pricing","submit","faq"];
-const TITLES={"for-sale":"For sale",pricing:"Pricing",submit:"Submit",faq:"FAQ"};
+const VIEWS=["leaderboard","for-sale","pricing","submit","faq","saved"];
+const TITLES={"for-sale":"For sale",pricing:"Advertise",submit:"Sell",faq:"FAQ",saved:"Saved startups"};
 function route(){
   const raw=(location.hash||"#leaderboard").slice(1);
   let view=VIEWS.includes(raw)?raw:"leaderboard",s=null;
@@ -736,10 +867,11 @@ function route(){
   document.querySelectorAll("[data-nav]").forEach(a=>{if(a.dataset.nav===navKey)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   if(s){renderProfile(s);document.title="Startup Exchange: "+s.name;}
   else document.title=view==="leaderboard"?"Startup Exchange":"Startup Exchange: "+TITLES[view];
+  if(view==="saved")renderSaved();
   window.scrollTo(0,0);}
 addEventListener("hashchange",route);
 
-function refresh(keepPlace){renderTape();renderStats();renderDeals();renderCats();renderRows();renderFilters();renderSale();if(!keepPlace)route();}
+function refresh(keepPlace){renderTape();renderStats();renderDeals();renderCats();renderRows();renderFilters();renderSale();renderSaved();if(!keepPlace)route();}
 
 // keep what people typed and chose when a new version of the page loads
 const fieldValues=()=>{const o={};document.querySelectorAll("input,textarea,select").forEach(e=>{if(e.id&&e.type!=="file")o[e.id]=e.type==="checkbox"?e.checked:e.value;});return o;};
@@ -751,7 +883,7 @@ function boot(d){
   const f=d.fields||{};
   for(const id in f){const e=$(id);if(!e)continue;if(e.type==="checkbox")e.checked=!!f[id];else e.value=f[id];}
   calc();refresh();
-  fetch('/api/listings').then(r=>r.ok?r.json():[]).then(items=>{for(const x of items){if(S.some(s=>s.id===x.id))continue;S.push({id:x.id,slug:slugify(x.name)+'-'+x.id.slice(0,6),name:x.name,cat:x.category,type:x.type,mrr:x.mrr,g:0,year:x.year,city:'Not provided',desc:x.description,founder:x.founder,aud:'Not provided',team:0,ch:[],st:[],subs:null,ask:x.ask,m:0,color:COLORS[S.length%COLORS.length],h:Array(12).fill(x.mrr),total:x.mrr*12,pending:false,demo:false});}refresh(true);}).catch(()=>{});}
+  fetch('/api/listings').then(async r=>{const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.error||`Marketplace request failed (${r.status}).`);if(!Array.isArray(body))throw new Error('Marketplace returned invalid listing data.');return body;}).then(items=>{for(const x of items){if(S.some(s=>s.id===x.id))continue;const history=Array.isArray(x.revenueHistory)&&x.revenueHistory.length===12&&x.revenueHistory.every(v=>Number.isFinite(Number(v))&&Number(v)>=0)?x.revenueHistory.map(Number):null;const mrr=Number(x.mrr)||0,growth=x.growth!==null&&x.growth!==undefined&&Number.isFinite(Number(x.growth))?Number(x.growth):null;S.push({id:x.id,slug:slugify(x.name)+'-'+String(x.id).slice(0,6),name:x.name,website:x.website||'',contactEmail:x.contactPublic?x.contactEmail||'':'',cat:x.category,type:x.type,createdAt:x.createdAt,mrr,g:growth,year:x.year,city:x.city||'Not provided',desc:x.description,founder:x.founder,aud:x.audience||'Not provided',team:Number(x.team)||0,ch:Array.isArray(x.channels)?x.channels:[],st:Array.isArray(x.stack)?x.stack:[],subs:x.subs??null,ask:x.paidTier?Number(x.ask)||0:0,m:Number(x.margin)||0,color:COLORS[S.length%COLORS.length],h:history||Array(12).fill(mrr),historyProvided:!!history,total:history?history.reduce((a,b)=>a+b,0):mrr*12,pending:false,demo:false,paidTier:x.paidTier||'',paidAt:x.paidAt||''});}const status=$("market-status");status.hidden=true;refresh(true);}).catch(err=>{const status=$("market-status");status.textContent="Marketplace setup needs attention: "+err.message;status.hidden=false;refresh(true);});}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 })();
 </script>

@@ -29,9 +29,22 @@ The Vercel API uses Supabase for durable listing, order, and payment records. Be
 
 The Launch ($22), Growth ($179), and Scale ($499) tiers create server-side Razorpay Orders. Checkout verifies Razorpay's signature and confirms the payment is captured before saving it. USD checkout depends on the Razorpay account's currency and international payment settings; confirm USD support in the Razorpay Dashboard before using these prices.
 
+## Marketplace features
+
+- Search the marketplace and filter sale listings by business type, category, asking price, MRR, and revenue multiple.
+- View seller-submitted company, revenue, customer, team, marketing channel, and technology details.
+- Save and compare up to four startups in a buyer shortlist stored on the current device.
+- Sellers can submit a free operating profile or a sale listing. Sale listings need a public buyer contact and a paid tier before they appear as deals.
+- The free profile and sale tier prices are Startup Exchange's own: Free, Launch $22 one time, Growth $179 one time, Scale $499 one time, plus a 3% stated seller fee on a completed sale.
+- Growth and Scale purchases receive featured or pinned placement for 30 days after payment. The $22 Launch tier publishes a standard sale listing.
+- Dark, System, and Light appearance settings are available in the footer and persist on the current device.
+
 ## Product scope
 
 - Listing fees are one-time paid tiers. The 3% completed-sale fee and third-party escrow are displayed pricing terms only; neither is charged or settled by this MVP.
 - Listing revenue is self-reported. The app does not verify revenue with a provider.
 - Seller accounts, identity checks, rate limiting, automated fraud review, refunds, and escrow workflows are not implemented.
 - New listings start in `pending_review` and require admin approval before appearing publicly.
+- Buyer inquiries open a prefilled email draft; there is no in-app buyer/seller chat, user account, or saved-list sync between devices.
+- Promotions and 3% closing fees do not cover payment processing charges, escrow, acquisition agreements, or asset transfers. Complete those separately with the buyer, seller, and escrow provider.
+- Before using a custom domain, buy it through your registrar, add it in Vercel project settings, and point its DNS records to Vercel. Domain purchase and checkout must be completed by the account owner.
